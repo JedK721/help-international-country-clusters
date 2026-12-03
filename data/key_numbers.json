@@ -41,6 +41,7 @@
  "high_need_both": 34,
  "high_need_kmeans_only": 11,
  "kmeans_silhouette": 0.24971972768500572,
+ "ward_silhouette": 0.23309743223899476,
  "kmeans_stability": [
   0.93,
   1.0,
@@ -53,5 +54,6 @@
   "Lao",
   "Malaysia",
   "Uruguay"
- ]
+ ],
+ "priority_count": 45
 }

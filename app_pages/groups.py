@@ -3,8 +3,8 @@ how far a second method (hierarchical clustering, Ward linkage) agrees."""
 import plotly.graph_objects as go
 import streamlit as st
 
-from common import (GROUP_BADGES, GROUP_NAMES, INDICATORS, INK, LABEL, METHODS, REGIONS, UN_BLUE, banner, flag_uris, fmt,
-                    group_map, load, lower, show, styled)
+from common import (AMBER, GREY, GROUP_BADGES, GROUP_NAMES, INDICATORS, INK, LABEL, METHODS, REGIONS, UN_BLUE, banner,
+                    flag_uris, fmt, group_map, load, lower, show, styled)
 
 d = load()
 key, countries, profiles = d["key"], d["countries"], d["profiles"]
@@ -57,8 +57,11 @@ with st.container(border=True, key="card_groups_profile"):
         table[name] = [fmt(c, profile.loc[group, c]) for c in INDICATORS]
     st.dataframe(table, hide_index=True, width="stretch", height="content",
                  alt=f"The average of each figure in each group, from {method_name}.")
-    st.caption("Averages over the countries in each group, with Myanmar's trade figures corrected. The first five figures "
-               "differ most between the groups, which is why the groups line up with the need score.")
+    medians = countries.groupby(method)["child_mort"].median()
+    st.caption("Averages over the countries in each group, with Myanmar's trade figures corrected. The median child deaths "
+               f"({medians.iloc[0]:.1f}, {medians.iloc[1]:.1f} and {medians.iloc[2]:.1f} in 1,000) keep the same order, so the averages are "
+               "not set by a few extreme countries. Child deaths, life expectancy, children per woman and income differ most "
+               "between the groups, while health spending and imports do not follow the order of need.")
 
 # ---- do the two methods agree? -------------------------------------------------------------------------------------
 with st.container(border=True, key="card_groups_agree"):
@@ -98,6 +101,67 @@ with st.container(border=True, key="card_groups_agree"):
         st.caption(f"The {key['groups_differ']} countries placed differently, highest need first. They sit at the borders "
                    "between groups, and hierarchical clustering always puts them one group lower.")
 
+# ---- the ranking for the money (section 5 of the notebook) ---------------------------------------------------------
+priority = countries[countries["km_group"] == HIGH].sort_values("need_score", ascending=False).reset_index(drop=True)
+priority["place"] = priority.index + 1
+priority["both"] = priority["hc_group"] == HIGH
+borderline_high = priority[~priority["both"]]
+first_borderline = borderline_high.iloc[0]
+lower_half = int((borderline_high["place"] > len(priority) / 2).sum())
+top = priority["country"].head(5).tolist()
+worst = priority.loc[priority["child_mort"].idxmax()]
+ahead = priority[priority["place"] < worst["place"]]
+
+with st.container(border=True, key="card_groups_money"):
+    st.subheader("Which countries should get the money first?", icon=":material/volunteer_activism:")
+    st.markdown(f"**Fund the High need group, starting at the top of this list.** Its {len(priority)} countries are in "
+                "order of need score, from the K-means groups, the same whichever method is chosen above.")
+    chart, words = st.columns([3, 2], gap="large")
+    with chart:
+        fig = go.Figure()
+        for both, colour, name in [(True, AMBER, "High need in both methods"), (False, GREY, "High need in K-means only")]:
+            part = priority[priority["both"] == both]
+            fig.add_trace(go.Bar(x=part["need_score"], y=part["country"], orientation="h", marker_color=colour, name=name,
+                                 customdata=list(zip(part["place"], part["child_mort"], [fmt("income", v) for v in part["income"]])),
+                                 hovertemplate="<b>%{y}</b><br>Number %{customdata[0]} of " + str(len(priority)) +
+                                               "<br>Need score %{x:.2f}<br>%{customdata[1]:.1f} in 1,000 children die "
+                                               "before age 5<br>Income %{customdata[2]}<extra></extra>"))
+        styled(fig, 1000)
+        fig.update_layout(barmode="overlay", bargap=0.25)
+        fig.update_yaxes(categoryorder="array", categoryarray=priority["country"].tolist()[::-1], showgrid=False)
+        fig.update_xaxes(title="Need score, higher means more need", rangemode="tozero")
+        show(fig, key="groups_money", alt=f"The {len(priority)} High need countries in order of need score, marking those "
+                                          "only K-means puts in the High need group.")
+    with words:
+        st.markdown(
+            f"- **Start at the top.** {', '.join(top[:-1])} and {top[-1]} have the highest need scores.\n"
+            f"- **Why the need score, not child deaths alone.** The need score weighs several figures at once. "
+            f"{worst['country']} has the most child deaths ({worst['child_mort']:.0f} in 1,000) and the lowest life "
+            f"expectancy ({worst['life_expec']:.1f} years), but is number {worst['place']}, because "
+            f"{' and '.join(ahead['country'])} have lower incomes ({' and '.join(f'{v:,.0f}' for v in ahead['income'])} "
+            f"dollars against {worst['income']:,.0f}) and more children per woman "
+            f"({' and '.join(f'{v:.2f}' for v in ahead['total_fer'])} against {worst['total_fer']:.2f}).\n"
+            f"- **Keep the borderline countries in the same list.** {len(borderline_high)} countries are High need only "
+            f"in K-means. {lower_half} of them sit in the lower half, but {first_borderline['country']} is number "
+            f"{first_borderline['place']}, with {first_borderline['child_mort']:.0f} in 1,000 children dying before age 5. "
+            "Moving them all to the back would push one of the neediest countries down the order.\n"
+            f"- **Leave out the Middle need and Low need groups this round.** On average "
+            f"{kmeans.loc[1, 'child_mort']:.1f} and {kmeans.loc[0, 'child_mort']:.1f} in 1,000 children die there before "
+            f"age 5, against {kmeans.loc[HIGH, 'child_mort']:.1f} in the High need group.")
+        st.markdown(
+            "**What the list cannot say.** The data has no population figures, so it cannot say how much each country "
+            "should get, and it does not show whether aid would work in a country or what it already receives. A next "
+            "step would be to add population, to size each country's need in numbers of children, and evidence on what "
+            "aid achieves, to decide how much each country gets.")
+        download = priority.assign(both=priority["both"].map({True: "yes", False: "no"}), need_score=priority["need_score"].round(2))
+        st.download_button("Download the list as CSV",
+                           download[["place", "country", "continent", "need_score", "child_mort", "income", "life_expec", "total_fer",
+                                         "both"]].rename(
+                               columns={"need_score": "need score", "child_mort": "child deaths per 1,000",
+                                        "income": "income per person ($)", "life_expec": "life expectancy (years)",
+                                        "total_fer": "children per woman", "both": "high need in both methods"}).to_csv(index=False),
+                           "high_need_ranking.csv", "text/csv", icon=":material/download:")
+
 # ---- every country --------------------------------------------------------------------------------------------------
 with st.container(border=True, key="card_groups_all"):
     head, button = st.columns([4, 1], vertical_alignment="bottom")
@@ -131,7 +195,9 @@ with st.expander("How the groups were made", icon=":material/help:"):
     st.markdown(
         f"- **K-means** splits the countries into a chosen number of groups so that countries in a group are as alike as "
         f"possible. {key['k']} groups were chosen (see How we measured need). Run again from five other random starts, it "
-        f"gave nearly the same groups each time (agreement {min(stab):.2f} to {max(stab):.2f}).\n"
+        f"gave nearly the same groups each time (agreement {min(stab):.2f} to {max(stab):.2f}). It is the main method "
+        f"because it also separates its groups slightly better than hierarchical clustering (silhouette "
+        f"{key['kmeans_silhouette']:.3f} against {key['ward_silhouette']:.3f}).\n"
         "- **Hierarchical clustering** starts with every country on its own and joins the two closest groups, step by step, "
         "until one group is left. Ward linkage was used, because the other ways of joining left groups of only one to five "
         "countries. The tree was cut where three groups remain.\n"

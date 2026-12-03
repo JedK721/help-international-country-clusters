@@ -111,6 +111,8 @@ checks = {
     "K-means group sizes": (km_labels.value_counts().sort_index().tolist(), [55, 67, 45]),
     "K-means average child deaths by group": (child_mort_fixed.groupby(km_labels).mean().round(1).tolist(), [6.7, 27.8, 92.5]),
     "K-means average silhouette": (round(float(km_silhouette.mean()), 3), 0.25),
+    "Ward average silhouette (section 5)": (round(float(silhouette_score(scaled, hc_labels)), 3), 0.233),
+    "K-means median child deaths by group (section 5)": (child_mort_fixed.groupby(km_labels).median().round(1).tolist(), [5.5, 21.1, 90.2]),
     "K-means agreement across five random starts": (np.round(stability, 2).tolist(), [0.93, 1.0, 1.0, 0.96, 0.96]),
     "hierarchical group sizes": (hc_labels.value_counts().sort_index().tolist(), [82, 51, 34]),
     "hierarchical average child deaths by group": (child_mort_fixed.groupby(hc_labels).mean().round(1).tolist(), [10.1, 44.9, 96.3]),
@@ -171,6 +173,16 @@ countries.loc[countries["country"] == "Myanmar", ["exports_corrected", "imports_
     df_fix.loc[df_fix["country"] == "Myanmar", ["exports", "imports"]].to_numpy()
 for col in scaled.columns:   # distance from the average, in standard deviations, before the correction (the notebook's df_scaled)
     countries[f"z_{col}"] = scaled_before[col].to_numpy()
+
+# the ranking for the money, checked against section 5 of the notebook (Groups and recommendation): the K-means High
+# need group in need score order, 34 of them High need in both methods, and Nigeria 13th although only K-means puts it there
+priority = countries[countries["km_group"] == K - 1].sort_values("need_score", ascending=False)
+if (len(priority) != 45 or int((priority["hc_group"] == K - 1).sum()) != 34
+        or priority["country"].head(5).tolist() != ["Central African Republic", "Burundi", "Haiti", "Niger", "Congo, Dem. Rep."]
+        or priority["country"].tolist().index("Nigeria") != 12
+        or priority["country"].tolist().index("Haiti") != 2
+        or priority["country"].iloc[-1] != "Micronesia, Fed. Sts."):
+    raise SystemExit("stopped: the High need ranking differs from the notebook's section 5")
 countries.to_csv(DATA / "countries.csv", index=False)
 
 # every value more than 3 standard deviations from the average, before the correction, and what the group decided
@@ -223,8 +235,10 @@ key = {
     "high_need_both": int(both.loc[K - 1, K - 1]),
     "high_need_kmeans_only": int(both.loc[K - 1].drop(K - 1).sum()),
     "kmeans_silhouette": float(km_silhouette.mean()),
+    "ward_silhouette": float(silhouette_score(scaled, hc_labels)),
     "kmeans_stability": [round(float(v), 2) for v in stability],
     "borderline": borderline,
+    "priority_count": int(len(priority)),
 }
 with open(DATA / "key_numbers.json", "w") as f:
     json.dump(key, f, indent=1)

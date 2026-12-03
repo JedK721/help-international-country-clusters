@@ -130,7 +130,14 @@ with warnings.catch_warnings(record=True) as caught:
         at.segmented_control(key="groups_region").set_value(region).run()
         if at.exception:
             problems.append(("app_pages/groups.py", f"zoom {region}", [e.value for e in at.exception]))
-    print("app_pages/groups.py: group sizes for both methods and three zooms checked")
+    # the ranking for the money says the same as section 5 of the notebook, whichever method is chosen
+    money = " ".join(m.value for m in at.markdown)
+    for words in ["Its 45 countries", "Central African Republic, Burundi, Haiti, Niger and Congo, Dem. Rep.",
+                  "11 countries are High need only in K-means", "10 of them sit in the lower half", "Nigeria is number 13",
+                  "Haiti has the most child deaths (208 in 1,000)", "but is number 3"]:
+        if words not in money:
+            problems.append(("app_pages/groups.py", "ranking text", words))
+    print("app_pages/groups.py: group sizes for both methods, three zooms and the ranking checked")
 
 warns = [str(w.message)[:150] for w in caught if "ScriptRunContext" not in str(w.message)]
 print("problems:", problems or "none")
