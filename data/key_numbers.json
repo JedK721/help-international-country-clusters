@@ -1,0 +1,57 @@
+{
+ "countries": 167,
+ "pc1_share": 0.5398060654064113,
+ "pc2_share": 0.16388299201709106,
+ "first_three_share": 0.8403420341332832,
+ "first_four_share": 0.9083011260911896,
+ "top_need": [
+  "Central African Republic",
+  "Burundi",
+  "Haiti",
+  "Niger",
+  "Congo, Dem. Rep."
+ ],
+ "least_need": [
+  "Luxembourg",
+  "Singapore",
+  "Ireland",
+  "Switzerland",
+  "Netherlands"
+ ],
+ "highest_child_mort_country": "Haiti",
+ "highest_child_mort": 208.0,
+ "lowest_child_mort_country": "Iceland",
+ "lowest_child_mort": 2.6,
+ "lowest_income_country": "Congo, Dem. Rep.",
+ "lowest_income": 609.0,
+ "highest_income_country": "Qatar",
+ "highest_income": 125000.0,
+ "lowest_life_expec_country": "Haiti",
+ "lowest_life_expec": 32.1,
+ "fix_factor": 150,
+ "missing_values": 0,
+ "duplicate_rows": 0,
+ "duplicate_countries": 0,
+ "negative_inflation": 8,
+ "lowest_inflation": -4.21,
+ "extremes_before": 8,
+ "k": 3,
+ "groups_agreement": 0.4683878203162617,
+ "groups_differ": 38,
+ "high_need_both": 34,
+ "high_need_kmeans_only": 11,
+ "kmeans_silhouette": 0.24971972768500572,
+ "kmeans_stability": [
+  0.93,
+  1.0,
+  1.0,
+  0.96,
+  0.96
+ ],
+ "borderline": [
+  "Congo, Rep.",
+  "Lao",
+  "Malaysia",
+  "Uruguay"
+ ]
+}

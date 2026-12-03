@@ -1,0 +1,5 @@
+# only for build_data.py, which rebuilds data/ from the raw CSV (the app itself needs requirements.txt only)
+pandas==2.2.3
+numpy==2.4.6
+scikit-learn==1.6.1
+pycountry==26.2.16

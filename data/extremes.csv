@@ -1,0 +1,9 @@
+country,column,z,recorded,z_after,verdict,iso2
+Myanmar,imports,-6.839450523021793,0.0659,-2.9305200862715064,"Recording error, corrected",mm
+Myanmar,exports,-5.268313274293649,0.109,-1.1931409815340572,"Recording error, corrected",mm
+Haiti,life_expec,-4.337186493794972,32.1,-4.337186493794972,"Real, kept",ht
+Seychelles,inflation,-4.013946491638299,-4.21,-4.013946491638299,"Real, kept",sc
+Timor-Leste,exports,-3.649980890192341,2.2,-4.009885786050425,"Real, kept",tl
+Niger,total_fer,3.009349414141248,7.49,3.009349414141248,"Real, kept",ne
+Nigeria,inflation,3.9157149884153117,104.0,3.9157149884153117,"Real, kept",ng
+United States,health,4.047435545742448,17.9,4.047435545742448,"Real, kept",us

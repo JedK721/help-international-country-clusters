@@ -1,0 +1,44 @@
+# Palette of No data left behind: UN blue #009edb, olive #566612 (the olive branch of peace), amber #d9790b,
+# plum #a14c82 and grey #999999, checked for colour-blind readers in both modes. Dark shades of UN blue carry the
+# structure and text. Defining both [theme.light] and [theme.dark] lets people switch in the menu (Settings).
+[theme]
+showWidgetBorder = true
+baseRadius = "0.6rem"
+font = "sans-serif"
+headingFontWeights = [700, 650, 600]
+metricValueFontWeight = 650
+yellowColor = "#d9790b"
+orangeColor = "#d9790b"
+blueColor = "#009edb"
+violetColor = "#a14c82"
+redColor = "#a14c82"
+grayColor = "#6b7780"
+
+[theme.light]
+primaryColor = "#00577f"
+backgroundColor = "#f6f8f3"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#10263b"
+linkColor = "#00577f"
+borderColor = "#d8e0d0"
+dataframeBorderColor = "#e4eadf"
+dataframeHeaderBackgroundColor = "#0b3d5c"
+dataframeHeaderTextColor = "#ffffff"
+chartCategoricalColors = ["#009edb", "#566612", "#d9790b", "#a14c82", "#999999"]
+greenColor = "#566612"
+
+[theme.dark]
+primaryColor = "#38b6ea"
+backgroundColor = "#0f1b26"
+secondaryBackgroundColor = "#16232e"
+textColor = "#e6eef4"
+linkColor = "#8fd3f4"
+borderColor = "#2a3a47"
+dataframeBorderColor = "#24323d"
+dataframeHeaderBackgroundColor = "#0b3d5c"
+dataframeHeaderTextColor = "#ffffff"
+chartCategoricalColors = ["#009edb", "#61721c", "#d9790b", "#a14c82", "#999999"]
+greenColor = "#61721c"
+
+[client]
+toolbarMode = "viewer"
